@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide de l'IA</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3ede2;color:#16213a;margin:0;line-height:1.6}
+header{background:#14233f;color:#fff;padding:14px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:3px solid #e3a52b}
+header a{color:#fff;text-decoration:none;margin:0 8px;font-weight:bold}
+header a.current{border-bottom:2px solid #e3a52b}
+.brand{color:#e3a52b;font-size:20px}
+button{cursor:pointer;border-radius:10px;padding:10px 16px;border:2px solid #16213a;background:#fff;color:#16213a;font-weight:bold}
+button.solid{background:#16213a;color:#fff}
+button.active{background:#e3a52b}
+main{max-width:1100px;margin:auto;padding:30px 5%}
+.page{display:none}.page.active{display:block}
+.panel,.card{background:#fbf8f2;border:1px solid #d9cfbd;border-radius:16px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.card{text-align:center}
+input,textarea{width:100%;padding:12px;border:1px solid #d9cfbd;border-radius:10px;margin:8px 0 16px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #ddd;text-align:start}
+input.price{width:90px;margin:0;text-align:center;font-weight:bold;border:2px solid #e3a52b}
+.answer{font-weight:bold;color:#0e6e6b}
+footer{background:#14233f;color:#fff;text-align:center;padding:24px}
+body.dark{background:#0f1728;color:#eef2f9}
+body.dark .panel,body.dark .card{background:#17233a;color:#eef2f9}
+body.dark .answer{color:#6fd6d1}
+body{min-height:100vh}
+body[data-page]{--veil:rgba(243,237,226,.6);background:linear-gradient(var(--veil),var(--veil)),var(--photo) center/cover fixed}
+body[data-page="use"]{--photo:url("https://commons.wikimedia.org/wiki/Special:FilePath/Staff_meeting.jpg?width=1600")}
+body[data-page="example1"]{--photo:url("https://commons.wikimedia.org/wiki/Special:FilePath/La_Boqueria.JPG?width=1280")}
+body[data-page="example2"]{--photo:url("https://commons.wikimedia.org/wiki/Special:FilePath/Citi_Trends_Interior.jpg?width=1600")}
+body.dark[data-page]{--veil:rgba(15,23,40,.72)}
+.page h1,.page>h2{background:#14233f;color:#fff;padding:8px 18px;border-radius:12px;display:inline-block}
+.credit{font-size:12px}.credit a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="#use">Guide de l'IA</a>
+<nav>
+<a href="#use" data-fr="Conseiller de projet" data-ar="مستشار المشروع"></a>
+<a href="#example1" data-fr="Marché" data-ar="السوق"></a>
+<a href="#example2" data-fr="Vêtements" data-ar="الحوايج"></a>
+</nav>
+<div>
+<button id="btn-fr">FR</button>
+<button id="btn-ar">عربي</button>
+<button id="theme">🌙</button>
+</div>
+</header>
+
+<main>
+<section class="page" id="use">
+<h1 data-fr="Assistant : construisons ton projet ensemble" data-ar="مساعد: لنبن مشروعك معا"></h1>
+<div class="panel">
+<label data-fr="Quelle idée de projet veux-tu lancer ?" data-ar="ما هي فكرة مشروعك؟"></label>
+<textarea id="idea" rows="4" placeholder="Ex: paniers de légumes à Marrakech"></textarea>
+<label data-fr="Budget approximatif" data-ar="الميزانية التقريبية"></label>
+<input id="budget" placeholder="5000 DH">
+<label data-fr="Ville / quartier" data-ar="المدينة / الحي"></label>
+<input id="place" placeholder="Marrakech">
+<button class="solid" id="analyze" data-fr="Analyser mon idée" data-ar="حلل فكرتي"></button>
+<div id="result"></div>
+</div>
+<h2 data-fr="Idées de projets" data-ar="أفكار مشاريع"></h2>
+<div class="grid" id="ideas"></div>
+<p class="panel credit">Photo : <a href="https://commons.wikimedia.org/wiki/File:Staff_meeting.jpg" target="_blank">Robert Scoble, Wikimedia Commons (CC BY 2.0)</a></p>
+</section>
+
+<section class="page" id="example1">
+<h1 data-fr="Marché" data-ar="السوق"></h1>
+<div class="grid" id="market"></div>
+<p class="panel credit">Photo : <a href="https://commons.wikimedia.org/wiki/File:La_Boqueria.JPG" target="_blank">Dungodung, Wikimedia Commons</a></p>
+<div class="panel">
+<h2 data-fr="Calculer la facture" data-ar="حساب الفاتورة"></h2>
+<div id="bill1"></div>
+<button class="solid" id="calc1" data-fr="Calculer le total" data-ar="احسب المجموع"></button>
+<p class="answer" id="total1"></p>
+</div>
+<div class="panel">
+<input id="search1" placeholder="tomate / طماطم">
+<button id="ask1" data-fr="Demander" data-ar="اسأل"></button>
+<p class="answer" id="ans1"></p>
+</div>
+</section>
+
+<section class="page" id="example2">
+<h1 data-fr="Vêtements" data-ar="الحوايج"></h1>
+<div class="grid" id="clothes"></div>
+<p class="panel credit">Photo : <a href="https://commons.wikimedia.org/wiki/File:Citi_Trends_Interior.jpg" target="_blank">Wikimedia Commons</a></p>
+<div class="panel">
+<h2 data-fr="Calculer la facture" data-ar="حساب الفاتورة"></h2>
+<div id="bill2"></div>
+<button class="solid" id="calc2" data-fr="Calculer le total" data-ar="احسب المجموع"></button>
+<p class="answer" id="total2"></p>
+</div>
+<div class="panel">
+<input id="search2" placeholder="jean / جلابة">
+<button id="ask2" data-fr="Demander" data-ar="اسأل"></button>
+<p class="answer" id="ans2"></p>
+</div>
+</section>
+</main>
+
+<footer>Guide de l'IA<br><span data-fr="Apprenez, testez et vérifiez toujours." data-ar="تعلم، جرب وتحقق دائما."></span></footer>
+
+<script>
+const save = v => { try { localStorage.setItem("lang", v) } catch (e) {} };
+let lang = "fr";
+try { lang = localStorage.getItem("lang") || "fr" } catch (e) {}
+const $ = id => document.getElementById(id);
+const make = (emoji,price,stock,fr,ar) => ({emoji,price,stock,fr,ar});
+const items = [
+ make("🍅",5,true,"Tomate","طماطم"), make("🥔",4,true,"Pomme de terre","بطاطس"),
+ make("🥕",6,true,"Carotte","جزر"), make("🧅",4.5,true,"Oignon","بصل"),
+ make("🥒",7,false,"Courgette","كوسة"), make("🍆",6,true,"Aubergine","دنجال"),
+ make("🫑",8,true,"Poivron","فلفلة"),
+ make("🥒",5,true,"Concombre","خيار"),
+ make("🥬",5,true,"Chou","ملفوف"),
+ make("🧄",30,true,"Ail","ثومة"),
+ make("🎃",6,true,"Potiron","قرعة حمرا"),
+ make("🫛",15,true,"Petits pois","جلبانة"),
+ make("🌱",14,true,"Haricots verts","لوبيا خضرا"),
+ make("🥗",3,true,"Laitue","خس"),
+ make("🌶️",10,true,"Piment","فلفلة حارة"),
+ make("🍇",20,true,"Raisin","عنب"),
+ make("🍉",5,true,"Pastèque","دلاح"),
+ make("🍈",8,true,"Melon","بطيخ"),
+ make("🍑",18,true,"Pêche","خوخ"),
+ make("🍐",15,true,"Poire","بوعويد"),
+ make("🍋",8,true,"Citron","حامض"),
+ make("🍒",40,true,"Cerise","حب الملوك"),
+ make("🥝",30,true,"Kiwi","كيوي"),
+ make("🍍",25,true,"Ananas","أناناس"),
+ make("🥭",35,true,"Mangue","مانجا"),
+ make("🥑",30,true,"Avocat","أفوكا"),
+ make("🟠",15,true,"Abricot","مشماش"),
+ make("🟣",15,true,"Prune","برقوق"),
+ make("🔴",20,true,"Grenade","رمان"),
+ make("🟢",20,true,"Figue","كرموس"),
+ make("🍊",9,true,"Mandarine","مندرين"),
+ make("🍎",12,true,"Pomme","تفاح"),
+ make("🍊",7,true,"Orange","برتقال"), make("🍌",11,true,"Banane","موز"),
+ make("🍓",18,false,"Fraise","فراولة")
+];
+const clothes = [
+ make("👔",150,true,"Chemise","قميجة"),
+ make("🧶",170,true,"Pull","تريكو"),
+ make("🧥",450,true,"Manteau","مونطو"),
+ make("👗",130,true,"Jupe","صاية"),
+ make("🩳",80,true,"Short","شورط"),
+ make("🧦",15,true,"Chaussettes","تقاشر"),
+ make("👘",280,true,"Caftan","قفطان"),
+ make("🧣",60,true,"Écharpe","كاشكول"),
+ make("🧕",50,true,"Foulard","فولار"),
+ make("👞",300,true,"Chaussures","صباط"),
+ make("👡",150,true,"Sandales","صندالة"),
+ make("🛌",160,true,"Pyjama","بيجامة"),
+ make("🧤",45,true,"Gants","ليگات"),
+ make("👕",60,true,"T-shirt","تيشورت"),
+ make("👖",180,true,"Jean","سروال دجين"),
+ make("👗",220,true,"Robe","كسوة"),
+ make("🥻",350,true,"Djellaba","جلابة"),
+ make("🧥",300,true,"Veste","فيستة"),
+ make("👟",250,true,"Baskets","سبرديلة"),
+ make("🥿",120,false,"Babouches","بلغة"),
+ make("🧢",40,true,"Casquette","كاسكيطة")
+];
+const all = [...items, ...clothes];
+try { const p = JSON.parse(localStorage.getItem("prices") || "{}"); all.forEach(x => { if (p[x.fr] >= 0) x.price = p[x.fr] }) } catch (e) {}
+const examples = [
+ {n:1, list:items, grid:"market", unit:" DH/kg", step:0.5},
+ {n:2, list:clothes, grid:"clothes", unit:" DH", step:1}
+];
+const ideas = [
+ ["🧺","Paniers maraîchers","سلال خضار","Paniers de légumes locaux sur commande"],
+ ["🚲","Atelier vélo mobile","ورشة دراجات متنقلة","Atelier mobile vélo"],
+ ["📚","Tutorat","دروس دعم","Cours de soutien pour élèves"],
+ ["🍰","Pâtisserie maison","حلويات منزلية","Gâteaux maison sur commande"],
+ ["🧵","Couture","خياطة","Retouches et couture locale"]
+];
+const t = (fr,ar) => lang==="ar" ? ar : fr;
+
+function render(){
+ document.documentElement.lang = lang;
+ document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+ document.querySelectorAll("[data-fr]").forEach(e => e.textContent = e.dataset[lang]);
+ $("btn-fr").classList.toggle("active", lang==="fr");
+ $("btn-ar").classList.toggle("active", lang==="ar");
+ $("ideas").innerHTML = ideas.map((x,i) =>
+  `<div class="card"><div style="font-size:42px">${x[0]}</div><h3>${t(x[1],x[2])}</h3><button onclick="useIdea(${i})">${t("Utiliser cette idée","استعمل هذه الفكرة")}</button></div>`).join("");
+ examples.forEach(({n,list,grid,unit,step}) => {
+  $(grid).innerHTML = list.map((x,i) =>
+   `<div class="card"><div style="font-size:48px">${x.emoji}</div><h3>${x[lang]}</h3><p><input class="price" type="number" min="0" step="0.5" value="${x.price}" id="c${n}-${i}" aria-label="${t("Prix","الثمن")} ${x[lang]}" onchange="setPrice(${n},${i},this)"> DH</p><p>${x.stock?t("Disponible","متوفر"):t("En rupture","غير متوفر")}</p></div>`).join("");
+  $("bill"+n).innerHTML = `<table><tr><th>${t("Produit","المنتج")}</th><th>${t("Prix (modifiable)","الثمن (يمكن تغييره)")}</th><th>${t("Quantité","الكمية")}</th></tr>` + list.map((x,i) =>
+   `<tr><td>${x.emoji} ${x[lang]}</td><td><input class="price" type="number" min="0" step="0.5" value="${x.price}" id="p${n}-${i}" aria-label="${t("Prix","الثمن")} ${x[lang]}" onchange="setPrice(${n},${i},this)"> ${unit}</td><td><input type="number" min="0" step="${step}" value="0" id="q${n}-${i}" ${x.stock?"":"disabled"}></td></tr>`).join("") + "</table>";
+  $("total"+n).textContent = $("ans"+n).textContent = "";
+ });
+ route();
+}
+
+examples.forEach(({n,list,unit}) => {
+ $("calc"+n).onclick = () => {
+  const total = list.reduce((s,x,i) => s + x.price * Math.max(0, parseFloat($(`q${n}-${i}`).value) || 0), 0);
+  $("total"+n).textContent = t("Total : ","المجموع: ") + total.toFixed(2) + " DH";
+ };
+ $("ask"+n).onclick = () => {
+  const q = $("search"+n).value.trim().toLowerCase();
+  const x = list.find(i => i.fr.toLowerCase()===q || i.ar===q);
+  $("ans"+n).textContent = x
+   ? `${x[lang]} : ${x.price}${unit}, ${x.stock?t("disponible","متوفر"):t("en rupture","غير متوفر")}`
+   : t("Introuvable","غير موجود");
+ };
+});
+
+function setPrice(n,i,input){
+ const x = examples[n-1].list[i], v = parseFloat(input.value);
+ if (!(v >= 0)) { input.value = x.price; return }
+ x.price = v;
+ $(`c${n}-${i}`).value = $(`p${n}-${i}`).value = v;
+ $("total"+n).textContent = $("ans"+n).textContent = "";
+ try { localStorage.setItem("prices", JSON.stringify(Object.fromEntries(all.map(a => [a.fr, a.price])))) } catch (e) {}
+}
+function useIdea(i){
+ $("idea").value = ideas[i][3];
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function route(){
+ let id = location.hash.slice(1);
+ if (!["use","example1","example2"].includes(id)) id = "use";
+ document.body.dataset.page = id;
+ document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id===id));
+ document.querySelectorAll("nav a").forEach(a => a.classList.toggle("current", a.hash==="#"+id));
+}
+window.addEventListener("hashchange", route);
+$("btn-fr").onclick = () => { lang="fr"; save(lang); render() };
+$("btn-ar").onclick = () => { lang="ar"; save(lang); render() };
+$("theme").onclick = () => document.body.classList.toggle("dark");
+
+$("analyze").onclick = () => {
+ const idea = $("idea").value.trim();
+ if (!idea) { alert(t("Écris ton idée d'abord","اكتب فكرتك أولا")); return }
+ $("result").innerHTML = `<div class="panel"><h3></h3><p></p><ol>
+ <li>${t("Parle à 10 clients possibles","تكلم مع 10 زبناء محتملين")}</li>
+ <li>${t("Teste une petite offre pendant 7 jours","جرب عرضا صغيرا لمدة 7 أيام")}</li>
+ <li>${t("Calcule tes coûts et ton prix","احسب التكاليف والثمن")}</li>
+ <li>${t("Améliore selon les retours","حسن حسب الآراء")}</li></ol></div>`;
+ $("result").querySelector("h3").textContent = idea;
+ $("result").querySelector("p").textContent = `Budget: ${$("budget").value||"-"} | ${t("Lieu","المكان")}: ${$("place").value||"-"}`;
+};
+render();
+</script>
+</body>
+</html>
